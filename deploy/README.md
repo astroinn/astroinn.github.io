@@ -4,17 +4,19 @@
 
 ## 安装
 
-一键脚本需要 Docker Compose 2.28.0 或更新版本，服务器需要能访问 GitHub 和 Docker Hub。将 `compose.yaml`、`deploy.py` 和 `bootstrap.sh` 放到同一个目录，例如 `/opt/astroinn-blog`。已有服务器可复用发布目录和密钥。
+需要 Docker Compose 2.23.1 或更新版本，服务器需要能访问 GitHub 和 Docker Hub。将 `compose.yaml` 放到部署目录，例如 `/opt/astroinn-blog`。创建同目录的 `.env` 并将权限设为 `600`，填入与 GitHub Actions Secret 相同的 `BLOG_WEBHOOK_KEY`。迁移现有站点时可复用旧密钥和数据目录。
 
-在这个目录中创建权限为 `600` 的 `.env`，设置 `BLOG_WEBHOOK_KEY`。迁移现有站点时复用旧密钥，新密钥则需要同步到 GitHub Actions Secret。配好后执行一条命令：
+在部署目录执行：
 
 ```bash
-sudo bash /opt/astroinn-blog/bootstrap.sh
+docker compose up -d
 ```
 
-脚本会初始化数据目录、启动部署容器、同步 `server-site` 的最新成品，再启动 Nginx 并等待首页健康检查通过。同步失败或容器未就绪时，命令会返回错误。可在修复后直接重跑，已有发布目录会保留。
+部署容器会在每次启动时同步一次 `server-site`，首次同步完成后 Nginx 会自动启动。之后由 Webhook 触发更新。若已有可用网页而启动同步失败，继续使用现有版本。可用 `docker compose ps` 检查两个容器的健康状态。
 
-脚本完成后，即可在新服务器本机验证首页。公网访问和自动更新还需要域名解析与 HTTPS 反代。在 1Panel 将首页代理到 `127.0.0.1:8080`，Webhook 使用以下路由：
+如果只修改了 `compose.yaml` 里的内联部署代码，执行 `docker compose up -d --force-recreate deploy` 让部署容器读取新版配置。
+
+公网访问和自动更新还需要域名解析与 HTTPS 反代。在 1Panel 将首页代理到 `127.0.0.1:8080`，Webhook 使用以下路由：
 
 ```nginx
 location = /_deploy/blog {
