@@ -4,9 +4,13 @@
 
 ## 安装
 
-需要 Docker Compose 2.23.1 或更新版本，服务器需要能访问 GitHub 和 Docker Hub。将 `compose.yaml` 放到部署目录，例如 `/opt/astroinn-blog`。创建同目录的 `.env` 并将权限设为 `600`，填入与 GitHub Actions Secret 相同的 `BLOG_WEBHOOK_KEY`。迁移现有站点时可复用旧密钥和数据目录。
+需要 Docker Compose 2.23.1 或更新版本，服务器需要能访问 GitHub 和 Docker Hub。将 `compose.yaml` 和 `.env.example` 放到部署目录，例如 `/opt/astroinn-blog`。在该目录执行：
 
-在部署目录执行：
+```bash
+test -e .env || install -m 600 .env.example .env
+```
+
+在 `.env` 中填写与 GitHub Actions Secret 相同的 `BLOG_WEBHOOK_KEY`，再启动容器。迁移现有站点时可复用旧密钥和数据目录。
 
 ```bash
 docker compose up -d
