@@ -4,16 +4,17 @@
 
 ## 安装
 
-需要 Docker Compose 2.23.1 或更新版本。将 `compose.yaml` 和 `deploy.py` 放在 `/opt/astroinn-blog`。已有服务器可复用发布目录和密钥。全新安装以 root 执行：
+一键脚本需要 Docker Compose 2.28.0 或更新版本，服务器需要能访问 GitHub 和 Docker Hub。将 `compose.yaml`、`deploy.py` 和 `bootstrap.sh` 放到同一个目录，例如 `/opt/astroinn-blog`。已有服务器可复用发布目录和密钥。
+
+在这个目录中创建权限为 `600` 的 `.env`，设置 `BLOG_WEBHOOK_KEY`。迁移现有站点时复用旧密钥，新密钥则需要同步到 GitHub Actions Secret。配好后执行一条命令：
 
 ```bash
-cd /opt/astroinn-blog
-install -d -o 999 -g 996 -m 755 data
-(umask 077; test -e .env || printf 'BLOG_WEBHOOK_KEY=%s\n' "$(openssl rand -hex 32)" > .env)
-docker compose up -d
+sudo bash /opt/astroinn-blog/bootstrap.sh
 ```
 
-Compose 从同目录的 `.env` 读取 `BLOG_WEBHOOK_KEY` 并挂载为容器密钥。将同一个值保存为仓库的 Actions Secret `BLOG_WEBHOOK_KEY`。在 1Panel 为站点配置 HTTPS，首页代理到 `127.0.0.1:8080`，Webhook 使用以下路由：
+脚本会初始化数据目录、启动部署容器、同步 `server-site` 的最新成品，再启动 Nginx 并等待首页健康检查通过。同步失败或容器未就绪时，命令会返回错误。可在修复后直接重跑，已有发布目录会保留。
+
+脚本完成后，即可在新服务器本机验证首页。公网访问和自动更新还需要域名解析与 HTTPS 反代。在 1Panel 将首页代理到 `127.0.0.1:8080`，Webhook 使用以下路由：
 
 ```nginx
 location = /_deploy/blog {
