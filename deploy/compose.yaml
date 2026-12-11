@@ -24,6 +24,7 @@ services:
     user: "0:0"
     init: true
     environment:
+      BLOG_REPO: "${BLOG_REPO:-astroinn/astroinn.github.io}"
       BLOG_UID: "${BLOG_UID:-999}"
       BLOG_GID: "${BLOG_GID:-996}"
     cap_add: [CHOWN, SETGID, SETUID]
@@ -74,7 +75,10 @@ configs:
 
 
       DATA = Path("/opt/astroinn-blog/data")
-      REPO = "astroinn/astroinn.github.io"
+      REPO = os.environ["BLOG_REPO"]
+      if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+", REPO)
+              or REPO.rsplit("/", 1)[1] in (".", "..")):
+          raise ValueError("BLOG_REPO must be a GitHub repository in owner/repo format")
 
 
       def switch_link(name, destination):

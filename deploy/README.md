@@ -12,6 +12,8 @@ test -e .env || install -m 600 .env.example .env
 
 在 `.env` 中填写与 GitHub Actions Secret 相同的 `BLOG_WEBHOOK_KEY`，再启动容器。迁移现有站点时可复用旧密钥和数据目录。
 
+`BLOG_REPO` 指定产物仓库，默认是 `astroinn/astroinn.github.io`。如果部署另一个项目，将它改为该项目的 `所有者/仓库名`，并确保该仓库已有 `server-site` 产物分支。
+
 ```bash
 docker compose up -d
 ```
